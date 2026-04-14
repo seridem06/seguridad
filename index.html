@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Security & Performance — RESTful Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050805;
+  --surface: #0a0f0a;
+  --card: #0f150f;
+  --border: rgba(80,200,100,0.15);
+  --border-bright: rgba(80,200,100,0.4);
+  --green: #4ec76a;
+  --green-dim: rgba(78,199,106,0.1);
+  --green-glow: rgba(78,199,106,0.25);
+  --red: #ff5252;
+  --red-dim: rgba(255,82,82,0.15);
+  --blue: #5ab4ff;
+  --blue-dim: rgba(90,180,255,0.15);
+  --amber: #ffb830;
+  --text: #e2ede3;
+  --muted: #8ba88e;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #000;
+  color: var(--text);
+  font-family: var(--sans);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pres-container {
+  width: 96vw;
+  height: 92vh;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  position: relative;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 60px rgba(0,0,0,0.7);
+  z-index: 1;
+}
+
+.slide {
+  display: none;
+  flex: 1;
+  padding: 40px 100px;
+  animation: slideFade 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slide.active { display: flex; flex-direction: column; justify-content: center; }
+
+@keyframes slideFade {
+  from { opacity: 0; transform: scale(0.98) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* TIPOGRAFÍA DE EXPOSICIÓN */
+.hero-label {
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--green);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -4px;
+  margin-bottom: 40px;
+}
+
+h1 span { color: var(--green); text-shadow: 0 0 30px var(--green-glow); }
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 14px;
+  background: var(--green-dim);
+  color: var(--green);
+  padding: 8px 20px;
+  border: 1px solid var(--border-bright);
+  display: inline-block;
+  margin-bottom: 30px;
+  width: fit-content;
+}
+
+h2 { font-size: 3.5rem; margin-bottom: 40px; letter-spacing: -1px; }
+
+/* GRID DE CONTENIDO */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 40px;
+  border-radius: 2px;
+  transition: 0.3s;
+}
+
+.card:hover { border-color: var(--border-bright); background: var(--card); }
+
+.card-v { border-top: 4px solid var(--red); }
+.card-p { border-top: 4px solid var(--blue); }
+
+.card-title { font-size: 2.2rem; font-weight: 700; margin-bottom: 20px; color: #fff; }
+.card-desc { font-size: 1.3rem; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+
+.mitigation-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.mitigation-box {
+  background: rgba(255,255,255,0.03);
+  padding: 15px 20px;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  border-left: 2px solid var(--green);
+}
+
+/* NAVEGACIÓN PRO */
+.nav-controls {
+  padding: 30px 60px;
+  background: #000;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--green);
+  padding: 15px 40px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: 0.2s;
+}
+
+.btn:hover:not(:disabled) { background: var(--green); color: #000; box-shadow: 0 0 20px var(--green-glow); }
+.btn:disabled { opacity: 0.1; cursor: not-allowed; }
+
+.dots-group { display: flex; gap: 15px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: #222; cursor: pointer; transition: 0.3s; }
+.dot.active { background: var(--green); transform: scale(1.3); box-shadow: 0 0 15px var(--green); }
+
+.status-info { font-family: var(--mono); color: var(--muted); font-size: 16px; }
+
+@media (max-width: 1200px) {
+  .slide { padding: 40px 50px; }
+  h1 { font-size: 4rem; }
+  h2 { font-size: 2.5rem; }
+  .grid { grid-template-columns: 1fr; gap: 20px; }
+  .card { padding: 25px; }
+}
+</style>
+</head>
+<body>
+
+<div class="pres-container">
+
+  <div class="slide active" id="s1">
+    <div class="hero-label">// SYSTEM.INIT_SUCCESS</div>
+    <h1>API <br><span>SECURITY</span> & <br>PERFORMANCE</h1>
+    <p style="font-size: 1.8rem; color: var(--muted); max-width: 800px; line-height: 1.4;">
+      Análisis de vulnerabilidades críticas y estrategias de escalabilidad para arquitecturas backend modernas.
+    </p>
+  </div>
+
+  <div class="slide" id="s2">
+    <div class="section-tag">VULNERABILIDADES CRÍTICAS // 01</div>
+    <h2>Inyección y Autorización</h2>
+    <div class="grid">
+      <div class="card card-v">
+        <div class="card-title">1. Inyección</div>
+        <p class="card-desc">Ejecución de comandos involuntarios (SQL, NoSQL) mediante el envío de datos maliciosos a un intérprete.</p>
+        <span class="mitigation-label">Mitigación</span>
+        <div class="mitigation-box">Consultas parametrizadas, uso de ORMs/ODMs y validación estricta de tipos.</div>
+      </div>
+      <div class="card card-v">
+        <div class="card-title">2. BOLA / IDOR</div>
+        <p class="card-desc">Falla al verificar si el usuario tiene permisos reales para acceder a un recurso mediante su ID específico.</p>
+        <span class="mitigation-label">Mitigación</span>
+        <div class="mitigation-box">Comprobaciones de autorización a nivel de objeto en cada endpoint con ID.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="s3">
+    <div class="section-tag">VULNERABILIDADES CRÍTICAS // 02</div>
+    <h2>CSRF y XSS</h2>
+    <div class="grid">
+      <div class="card card-v">
+        <div class="card-title">3. CSRF</div>
+        <p class="card-desc">Inducción a un usuario autenticado a ejecutar acciones no deseadas en la API.</p>
+        <span class="mitigation-label">Mitigación</span>
+        <div class="mitigation-box">Uso de Bearer Tokens (JWT) y validación de cabeceras Origin/Referer.</div>
+      </div>
+      <div class="card card-v">
+        <div class="card-title">4. Cross-Site Scripting</div>
+        <p class="card-desc">Inyección de scripts que se ejecutan en el navegador al reflejar datos sin el saneamiento adecuado.</p>
+        <span class="mitigation-label">Mitigación</span>
+        <div class="mitigation-box">Escapar datos de salida y definir Content-Type: application/json.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="s4">
+    <div class="section-tag">OPTIMIZACIÓN DE RENDIMIENTO // 01</div>
+    <h2>Caché y Balanceo</h2>
+    <div class="grid">
+      <div class="card card-p">
+        <div class="card-title">1. Implementación de Caché</div>
+        <p class="card-desc">Almacenamiento de recursos frecuentes para reducir latencia y carga en la DB.</p>
+        <span class="mitigation-label">Técnicas</span>
+        <div class="mitigation-box">Caché de cliente (ETag) y Servidor (Redis/Memcached).</div>
+      </div>
+      <div class="card card-p">
+        <div class="card-title">2. Balanceo de Carga</div>
+        <p class="card-desc">Distribución de tráfico entre múltiples instancias para evitar saturación.</p>
+        <span class="mitigation-label">Herramientas</span>
+        <div class="mitigation-box">Módulo Cluster, PM2 (Proceso) y Nginx/AWS ALB (Red).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="s5">
+    <div class="section-tag">OPTIMIZACIÓN DE RENDIMIENTO // 02</div>
+    <h2>Compresión y Escalabilidad</h2>
+    <div class="grid">
+      <div class="card card-p">
+        <div class="card-title">3. Compresión</div>
+        <p class="card-desc">Reducción del tamaño del cuerpo HTTP (Gzip/Deflate) para acelerar transferencias JSON.</p>
+        <span class="mitigation-label">Implementación</span>
+        <div class="mitigation-box">Middleware compression de Express.</div>
+      </div>
+      <div class="card card-p">
+        <div class="card-title">4. Estrategias Pro</div>
+        <p class="card-desc">Técnicas adicionales para maximizar la fluidez del servidor.</p>
+        <span class="mitigation-label">Listado</span>
+        <div class="mitigation-box">Paginación (limit/offset), Async/Await e Índices de DB.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-controls">
+    <button class="btn" id="prev" onclick="move(-1)" disabled>Anterior</button>
+    <div class="dots-group" id="dots"></div>
+    <div style="display:flex; align-items:center; gap:40px;">
+      <span class="status-info" id="status">1 / 5</span>
+      <button class="btn" id="next" onclick="move(1)">Siguiente</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const total = 5;
+  let current = 1;
+
+  function initDots() {
+    const container = document.getElementById('dots');
+    for (let i = 1; i <= total; i++) {
+      const d = document.createElement('div');
+      d.className = i === 1 ? 'dot active' : 'dot';
+      d.onclick = () => goTo(i);
+      container.appendChild(d);
+    }
+  }
+
+  function goTo(n) {
+    document.getElementById(`s${current}`).classList.remove('active');
+    document.querySelectorAll('.dot')[current - 1].classList.remove('active');
+    
+    current = n;
+    
+    document.getElementById(`s${current}`).classList.add('active');
+    document.querySelectorAll('.dot')[current - 1].classList.add('active');
+    
+    document.getElementById('status').innerText = `${current} / ${total}`;
+    document.getElementById('prev').disabled = current === 1;
+    document.getElementById('next').disabled = current === total;
+  }
+
+  function move(dir) {
+    const next = current + dir;
+    if (next >= 1 && next <= total) goTo(next);
+  }
+
+  // Teclas para presentación
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+
+  initDots();
+</script>
+
+</body>
+</html>
